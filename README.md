@@ -1,18 +1,34 @@
 # Phase & Strike
 
-A self-contained Three.js endless runner built with Vite, Tailwind CSS, and Jolt Physics.
+A Three.js 3D endless runner built with Vite, Tailwind CSS, and Jolt Physics.
+
+## Source restore
+
+To keep the repository transfer compact, the complete entry source and npm lockfile are stored as Brotli files:
+
+- `src/main.js.br` restores to `src/main.js`.
+- `package-lock.json.br` restores to `package-lock.json`.
+
+Run `node scripts/restore-source.mjs` before installing dependencies. The `predev` and `prebuild` npm hooks restore the source automatically as well.
 
 ## Local development
 
-The Jolt WASM asset is stored as `src/jolt-physics.wasm.wasm.br` to keep the Git transfer compact. The `predev`, `prebuild`, and `prebuild:playables` hooks restore `src/jolt-physics.wasm.wasm` automatically using Node built-in Brotli support before Vite runs.
+```bash
+node scripts/restore-source.mjs
+npm ci
+npm run dev
+```
 
-- `npm install`
-- `npm run dev`
-- `npm run build` creates the relative-path web build in `dist/`.
-- `npm run preview` serves that build locally.
+Create the production build with `npm run build`; Vite writes the site to `dist/`. Run `npm run preview` to serve the production build locally.
 
-## YouTube Playables package
+## Vercel
 
-`npm run build:playables` builds to `dist-playables/` and creates `phase-strike-playables.zip` with `index.html` at the ZIP root. The YouTube Playables SDK is injected before the game bundle only for this build. The project contains no localStorage persistence; the Playables build uses YouTube cloud save and the normal web build starts with a clean best-score state.
+The project uses `node scripts/restore-source.mjs && npm ci` as the install command, `npm run build` as the build command, and `dist` as the output directory.
 
-`npm run package:source` creates `phase-strike-github-source.zip` from source files only. Both ZIPs are written at the project root and excluded from source packages.
+## Jolt Physics
+
+The game loads Jolt's separate WASM build from the `jolt-physics` npm package using Vite's documented `?url` asset import. This keeps the same Jolt entry point while avoiding a duplicate standalone WASM file under `src/`.
+
+## YouTube Playables
+
+`npm run build:playables` builds to `dist-playables/` and creates `phase-strike-playables.zip` with `index.html` at the ZIP root. The Playables SDK is injected only for that build. The Playables code uses YouTube cloud save when hosted by YouTube; regular web builds start with a clean best-score state.

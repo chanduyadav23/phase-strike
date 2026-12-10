@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="claude:search" content="Phase and Strike: a 3D endless runner in Three.js with cyan Phase and amber Strike mechanics, selectable crafts, seasons with rain, snow and neon trees, procedural audio, and an animated splash screen.">
+<title>Phase &amp; Strike</title>
+
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body class="text-white font-sans">
+
+<!-- SPLASH -->
+<div id="splash" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#05060f]">
+  <div class="logoSlot logo-anim w-28 h-28"></div>
+  <h1 class="gTitle title-anim mt-6 text-2xl sm:text-3xl font-black text-center px-4"></h1>
+  <p class="gSub mt-2 text-xs uppercase tracking-[0.3em] text-slate-400"></p>
+  <div class="mt-8 w-40 h-1 rounded-full bg-white/10 overflow-hidden"><div class="load-bar h-full bg-gradient-to-r from-cyan-400 to-amber-400"></div></div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden fixed inset-0 z-30 pointer-events-none p-3 flex-col justify-between"
+     style="padding-top: calc(env(safe-area-inset-top,0px) + 10px); padding-bottom: calc(env(safe-area-inset-bottom,0px) + 100px);">
+  <div class="flex justify-between items-start gap-2">
+    <div class="bg-black/40 backdrop-blur rounded-xl px-3 py-2">
+      <div class="text-[10px] uppercase tracking-widest text-slate-300">Score</div>
+      <div id="score" class="text-2xl font-black tabular-nums">0</div>
+      <div class="text-xs text-slate-400">Best <span id="best">0</span> · Streak <span id="streak">0</span></div>
+    </div>
+    <div class="text-center pt-1 flex flex-col items-center">
+      <div id="season" class="text-[10px] uppercase tracking-widest text-slate-300">MONSOON</div>
+      <div id="mode" class="mt-1 px-4 py-1 rounded-full font-black text-sm tracking-wider">PHASE</div>
+      <div class="mt-1 text-[9px] uppercase tracking-widest text-slate-300">Strike Overdrive <span id="overdriveCount">0/3</span></div>
+      <div id="overdriveMeter" class="mt-1 flex gap-1" aria-label="Strike Overdrive charge"><i></i><i></i><i></i></div>
+      <button class="muteBtn pointer-events-auto hit mt-1 px-3 rounded-lg bg-white/10 text-lg">🔊</button>
+    </div>
+    <div class="bg-black/40 backdrop-blur rounded-xl px-3 py-2 text-right">
+      <div class="text-[10px] uppercase tracking-widest text-slate-300">Heat</div>
+      <div id="timer" class="text-2xl font-black tabular-nums">45.0</div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME CONTROLS -->
+<div id="controls" class="hidden fixed inset-x-0 bottom-0 z-30 justify-center items-end gap-2 p-3 pointer-events-none"
+     style="padding-bottom: calc(env(safe-area-inset-bottom,0px) + 12px);">
+  <button id="bLeft" class="pointer-events-auto hit h-16 w-16 rounded-2xl bg-white/10 active:bg-white/25 text-2xl font-bold">◀</button>
+  <button id="bJump" class="pointer-events-auto hit h-16 w-16 rounded-2xl bg-white/10 active:bg-white/25 font-black text-sm">JUMP</button>
+  <button id="bMode" class="pointer-events-auto hit h-16 flex-1 max-w-[170px] rounded-2xl font-black tracking-wider bg-white/10 active:scale-95">TOGGLE</button>
+  <button id="bRight" class="pointer-events-auto hit h-16 w-16 rounded-2xl bg-white/10 active:bg-white/25 text-2xl font-bold">▶</button>
+</div>
+
+<!-- HOME / END OVERLAY -->
+<div id="overlay" class="hidden fixed inset-x-0 bottom-0 z-40 flex justify-center p-3 sm:p-5 pointer-events-none">
+  <div class="lobby-card pointer-events-auto w-full max-w-xl bg-slate-950/75 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-white/15 shadow-2xl">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="logoSlot w-10 h-10 shrink-0"></div>
+        <div class="min-w-0">
+          <h2 id="ovTitle" class="gTitle text-lg font-black tracking-wider truncate"></h2>
+          <p class="gSub text-[10px] text-slate-400 uppercase tracking-widest"></p>
+        </div>
+      </div>
+      <div class="best-badge shrink-0 rounded-xl px-3 py-2 text-right"><div class="text-[9px] uppercase tracking-widest text-slate-400">Best</div><div class="font-black tabular-nums" id="lobbyBest">0</div></div>
+    </div>
+    <p id="ovMsg" class="text-slate-300 text-xs mt-2"></p>
+
+    <div class="mt-3 text-[10px] uppercase tracking-widest text-slate-400">Choose your craft</div>
+    <div class="grid grid-cols-3 gap-2 mt-2">
+      <button class="pick hit rounded-xl py-2 text-sm font-bold" data-craft="bike">Hover-Bike</button>
+      <button class="pick hit rounded-xl py-2 text-sm font-bold" data-craft="jet">Delta Jet</button>
+      <button class="pick hit rounded-xl py-2 text-sm font-bold" data-craft="sphere">Gyro-Sphere</button>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button id="ovBtn" class="hit flex-1 py-3 rounded-xl bg-cyan-400 text-slate-950 font-black text-lg">PLAY</button>
+      <button class="muteBtn hit w-14 rounded-xl bg-white/10 text-lg" aria-label="Toggle sound">🔊</button>
+    </div>
+    <p class="mt-2 text-[10px] text-slate-500 text-center">←/→ or A/D lanes · ↑/W jump · Space toggle · M mute · Seasons shift every 15 seconds</p>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

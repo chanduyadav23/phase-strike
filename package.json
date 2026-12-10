@@ -1,0 +1,28 @@
+{
+  "name": "phase-strike",
+  "version": "1.0.0",
+  "description": "Phase & Strike - Three.js, Vite, Tailwind CSS, Jolt Physics",
+  "main": "index.js",
+  "scripts": {
+    "predev": "node scripts/restore-source.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/restore-source.mjs",
+    "build": "vite build",
+    "build:playables": "node scripts/restore-source.mjs && vite build --mode playables && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-zips.ps1 -Target playables",
+    "package:source": "node scripts/restore-source.mjs && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-zips.ps1 -Target source",
+    "preview": "vite preview"
+  },
+  "keywords": ["threejs", "vite", "jolt-physics", "game"],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "jolt-physics": "^1.1.2",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}
